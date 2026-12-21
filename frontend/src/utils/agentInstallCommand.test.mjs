@@ -63,7 +63,11 @@ assert.match(windowsUninstallCommand, /-ErrorAction Stop; & '\.\\install-windows
 
 assert.equal(
   buildAgentUninstallAllCommand({ platform: 'unix' }),
-  `wget -qO- 'https://raw.githubusercontent.com/${CF_MONITOR_REPOSITORY}/refs/heads/main/agent/install.sh' | sh -s -- '--uninstall-all' '--yes'`,
+  `(curl -fsSL --connect-timeout 20 --max-time 90 --retry 3 'https://raw.githubusercontent.com/${CF_MONITOR_REPOSITORY}/refs/heads/main/agent/install.sh' || wget -qO- -T 20 -t 3 'https://raw.githubusercontent.com/${CF_MONITOR_REPOSITORY}/refs/heads/main/agent/install.sh') | sh -s -- '--uninstall-all' '--yes'`,
+);
+assert.equal(
+  buildAgentUninstallAllCommand({ platform: 'unix', serverUrl: 'https://panel.example' }),
+  `${bundledUnixInstaller} | sh -s -- '--uninstall-all' '--yes'`,
 );
 
 await unlink(join(tmp, 'projectLinks.ts'));

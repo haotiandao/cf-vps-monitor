@@ -273,6 +273,7 @@ export function buildAgentInstallCommand({
 }
 export function buildAgentUninstallAllCommand({
   platform,
+  serverUrl = '',
   ghproxy = '',
   scriptRef = '',
 }: {
@@ -282,8 +283,9 @@ export function buildAgentUninstallAllCommand({
   scriptRef?: string;
 }) {
   const proxy = normalizeProxyUrl(ghproxy);
+  const panelOrigin = !scriptRef ? serverUrlOrigin(serverUrl) : '';
   const scriptUrl = (file: 'install.sh' | 'install-windows.ps1') =>
-    cfMonitorAgentScriptUrl(file, proxy, '', scriptRef);
+    panelOrigin ? `${panelOrigin}/agent/${file}` : cfMonitorAgentScriptUrl(file, proxy, '', scriptRef);
   switch (platform) {
     case 'windows':
       return 'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ' +
@@ -291,7 +293,7 @@ export function buildAgentUninstallAllCommand({
     case 'unix':
     default:
       return shPipe(
-        `wget -qO- ${shellQuote(scriptUrl('install.sh'))}`,
+        unixScriptDownloadCommand(scriptUrl('install.sh')),
         ['--uninstall-all', '--yes', ...(proxy ? ['--install-ghproxy', proxy] : [])],
       );
   }
