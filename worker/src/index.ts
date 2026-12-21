@@ -3,6 +3,7 @@
  * Hono + Cloudflare D1 + Durable Objects
  */
 
+import { WorkerEntrypoint } from 'cloudflare:workers';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { APP_VERSION } from './utils/app-version';
@@ -931,6 +932,23 @@ export default {
     }
   },
 };
+
+// cf-cron 调度入口（Service Binding，entrypoint = Cron）：每次调用执行一轮定时任务
+export class Cron extends WorkerEntrypoint<Bindings> {
+  async run(): Promise<{ ok: true }> {
+    try {
+      await withDatabase(this.env, async () => {
+        clearScheduledDatabaseStartupFailure();
+        await runScheduled(this.env);
+      });
+    } catch (error) {
+      recordScheduledDatabaseStartupFailure(error);
+      console.error('[cron] scheduled run failed:', errorDetail(error));
+      throw error;
+    }
+    return { ok: true };
+  }
+}
 
 // 导出 Durable Object
 export { LiveDataDO, normalizeViewerTtlMs } from './do/live-data';

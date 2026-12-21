@@ -17,7 +17,9 @@ head_sampling_rate = 0.2
 mode = "smart"
 
 [triggers]
-crons = ["*/2 * * * *"]
+# 定时任务已迁移到 cf-cron（Service Binding 调本 Worker 的 Cron.run，每 2 分钟一次）
+# 保留空数组，避免自身旧 cron 继续触发造成重复执行
+crons = []
 
 [[durable_objects.bindings]]
 name = "LIVE_DATA"

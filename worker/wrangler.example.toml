@@ -12,7 +12,8 @@ invocation_logs = true
 head_sampling_rate = 0.2
 
 [triggers]
-crons = ["*/2 * * * *"]
+# 定时任务由 cf-cron 调度，本 Worker 不再自带 cron
+crons = []
 
 [[durable_objects.bindings]]
 name = "LIVE_DATA"
