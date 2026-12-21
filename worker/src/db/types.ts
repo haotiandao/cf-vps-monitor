@@ -261,6 +261,7 @@ export interface WebsiteMonitor {
   grace_period_sec: number;
   enabled: boolean;
   hidden: boolean;
+  offline_notify_enabled: boolean;
   agent_probe_mode: WebsiteAgentProbeMode;
   agent_probe_clients: string[];
   agent_probe_limit: number;
@@ -285,6 +286,7 @@ export type WebsiteMonitorInput = Omit<
   WebsiteMonitor,
   | 'id'
   | 'sort_order'
+  | 'offline_notify_enabled'
   | 'status'
   | 'last_checked_at'
   | 'last_success_at'

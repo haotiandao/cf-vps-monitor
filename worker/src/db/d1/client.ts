@@ -233,6 +233,7 @@ function websiteMonitorFromRow(row: Row | null): WebsiteMonitor | null {
     grace_period_sec: Number(row.grace_period_sec || 1800),
     enabled: bool(row.enabled),
     hidden: bool(row.hidden),
+    offline_notify_enabled: row.offline_notify_enabled == null ? true : bool(row.offline_notify_enabled),
     agent_probe_clients: readStringArray(row.agent_probe_clients),
     agent_probe_limit: Number(row.agent_probe_limit || 3),
     agent_probe_status_enabled: bool(row.agent_probe_status_enabled),
@@ -1325,6 +1326,45 @@ export async function reorderSupabaseWebsiteMonitors(env: D1ApiEnv, ids: number[
   return changed;
 }
 
+export async function setSupabaseWebsiteOfflineNotify(
+  env: D1ApiEnv,
+  id: number,
+  updates: { offline_notify_enabled?: boolean; grace_period_sec?: number },
+): Promise<WebsiteMonitor | null> {
+  const applyUpdate = async () => {
+    const assignments: string[] = [];
+    const values: SqlValue[] = [];
+    if (typeof updates.offline_notify_enabled === 'boolean') {
+      assignments.push('offline_notify_enabled = ?');
+      values.push(dbBool(updates.offline_notify_enabled));
+      if (!updates.offline_notify_enabled) {
+        // 关闭通知时清空已通知标记，重新开启后若仍处于故障可再次提醒
+        assignments.push('last_notified_at = ?');
+        values.push(null);
+      }
+    }
+    if (typeof updates.grace_period_sec === 'number') {
+      assignments.push('grace_period_sec = ?');
+      values.push(updates.grace_period_sec);
+    }
+    if (!assignments.length) return getSupabaseWebsiteMonitor(env, id);
+    values.push(nowIso(), id);
+    const result = await run(env, `update website_monitors set ${assignments.join(', ')}, updated_at = ? where id = ?`, values);
+    return resultChanges(result) > 0 ? getSupabaseWebsiteMonitor(env, id) : null;
+  };
+  try {
+    return await applyUpdate();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes('no such column')) throw error;
+    // 兼容升级前的旧库：首次使用时补上列
+    try {
+      await run(env, 'ALTER TABLE website_monitors ADD COLUMN offline_notify_enabled INTEGER NOT NULL DEFAULT 1');
+    } catch { /* 可能已被并发请求添加 */ }
+    return await applyUpdate();
+  }
+}
+
 export async function setSupabaseWebsiteMonitorVisibility(env: D1ApiEnv, id: number, hidden: boolean): Promise<boolean> {
   return resultChanges(await run(env, 'update website_monitors set hidden = ?, updated_at = ? where id = ?', [dbBool(hidden), nowIso(), id])) > 0;
 }
@@ -1746,12 +1786,12 @@ export async function restoreSupabaseBackupData(env: D1ApiEnv, backup: BackupDat
       await run(env, `
         insert into website_monitors (
           id, name, url, method, expected_status_min, expected_status_max, interval_sec,
-          timeout_sec, grace_period_sec, enabled, hidden, agent_probe_mode,
+          timeout_sec, grace_period_sec, enabled, hidden, offline_notify_enabled, agent_probe_mode,
           agent_probe_clients, agent_probe_limit, agent_probe_status_enabled,
           sort_order, status, last_checked_at, last_success_at, last_failure_at,
           last_status_code, last_raw_status_code, last_latency_ms, last_effective_reason,
           last_error, down_since, last_notified_at, created_at, updated_at
-        ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `, [
         monitor.id,
         monitor.name || '',
@@ -1764,6 +1804,7 @@ export async function restoreSupabaseBackupData(env: D1ApiEnv, backup: BackupDat
         Number(monitor.grace_period_sec || 1800),
         dbBool(monitor.enabled),
         dbBool(monitor.hidden),
+        dbBool(monitor.offline_notify_enabled ?? true),
         monitor.agent_probe_mode || 'country_auto',
         jsonText(monitor.agent_probe_clients || []),
         Number(monitor.agent_probe_limit || 3),

@@ -838,7 +838,7 @@ async function runWebsiteMonitorChecks(context: ScheduledRunContext, now: Date):
     const updated = await db.recordWebsiteCheck(context.database, check);
     if (!updated) continue;
 
-    if (shouldNotifyWebsiteDown(updated, now)) {
+    if (updated.offline_notify_enabled !== false && shouldNotifyWebsiteDown(updated, now)) {
       const downSince = updated.down_since ? new Date(updated.down_since).getTime() : now.getTime();
       const downMinutes = Math.max(0, Math.floor((now.getTime() - downSince) / 60000));
       const lastStatus = updated.last_error || (updated.last_status_code ? `HTTP ${updated.last_status_code}` : 'network_error');
@@ -853,7 +853,7 @@ async function runWebsiteMonitorChecks(context: ScheduledRunContext, now: Date):
       await db.insertAuditLog(context.database, 'system', 'website_down', `${sent ? '已发送' : '已记录'}网站告警: ${updated.name}`);
     }
 
-    if (shouldNotifyWebsiteRecovery(updated)) {
+    if (updated.offline_notify_enabled !== false && shouldNotifyWebsiteRecovery(updated)) {
       const downSince = monitor.down_since ? new Date(monitor.down_since).getTime() : now.getTime();
       const downMinutes = Math.max(0, Math.floor((now.getTime() - downSince) / 60000));
       const sent = await sendNotification(context, buildWebsiteRecoveryNotification({

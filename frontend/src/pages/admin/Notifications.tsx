@@ -28,6 +28,14 @@ type OfflineNotification = {
   grace_period?: number;
   last_notified?: string | null;
 };
+type OfflineWebsite = {
+  id: number;
+  name?: string;
+  url?: string;
+  offline_notify_enabled?: boolean;
+  grace_period_sec?: number;
+  last_notified_at?: string | null;
+};
 type ExpiryNotification = {
   client: string;
   enable?: boolean;
@@ -107,6 +115,7 @@ export default function AdminNotifications() {
   });
   const [loadedTabs, setLoadedTabs] = useState<Record<NotificationTab, boolean>>(emptyTabState);
   const [offlineNotifications, setOfflineNotifications] = useState<OfflineNotification[]>([]);
+  const [offlineWebsites, setOfflineWebsites] = useState<OfflineWebsite[]>([]);
   const [expiryNotifications, setExpiryNotifications] = useState<ExpiryNotification[]>([]);
   const [clients, setClients] = useState<NotificationClient[]>([]);
   const [loadNotifications, setLoadNotifications] = useState<LoadNotification[]>([]);
@@ -141,6 +150,9 @@ export default function AdminNotifications() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingOffline, setEditingOffline] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ enable: false, grace_period: DEFAULT_OFFLINE_GRACE_PERIOD });
+  const [websiteEditDialogOpen, setWebsiteEditDialogOpen] = useState(false);
+  const [editingWebsiteId, setEditingWebsiteId] = useState<number | null>(null);
+  const [websiteEditForm, setWebsiteEditForm] = useState({ enable: true, grace_period: DEFAULT_OFFLINE_GRACE_PERIOD });
   const [expiryBatchDialogOpen, setExpiryBatchDialogOpen] = useState(false);
   const [expiryBatchForm, setExpiryBatchForm] = useState({ enable: true, advance_days: 7 });
   const [expiryEditDialogOpen, setExpiryEditDialogOpen] = useState(false);
@@ -215,9 +227,11 @@ export default function AdminNotifications() {
     const results = await Promise.allSettled([
       apiFetch('/admin/notification/offline'),
       ensureClientsLoaded(),
+      apiFetch('/admin/websites'),
     ]);
-    const [offData] = results.map((result) => result.status === 'fulfilled' ? result.value : null);
+    const [offData, , websitesData] = results.map((result) => result.status === 'fulfilled' ? result.value : null);
     if (Array.isArray(offData)) setOfflineNotifications(offData as OfflineNotification[]);
+    if (Array.isArray(websitesData)) setOfflineWebsites(websitesData as OfflineWebsite[]);
     if (results.some((result) => result.status === 'rejected')) {
       toast.error('离线通知数据加载失败，请稍后刷新');
     } else {
@@ -299,6 +313,15 @@ export default function AdminNotifications() {
     );
   }, [clients, searchTerm]);
 
+  const filteredWebsites = useMemo(() => {
+    if (!searchTerm.trim()) return offlineWebsites;
+    const term = searchTerm.toLowerCase();
+    return offlineWebsites.filter((website) =>
+      website.name?.toLowerCase().includes(term) ||
+      website.url?.toLowerCase().includes(term)
+    );
+  }, [offlineWebsites, searchTerm]);
+
   // ─── Offline: toggle ───
   const toggleOffline = async (clientUuid: string, enable: boolean) => {
     const result = await apiFetch('/admin/notification/offline/edit', {
@@ -310,6 +333,53 @@ export default function AdminNotifications() {
       void loadOfflineTab(true);
     } else {
       toast.error('操作失败');
+    }
+  };
+
+  // ─── Offline: website toggle / edit ───
+  const toggleWebsiteOffline = async (id: number, enable: boolean) => {
+    const result = await apiFetch('/admin/websites/offline-notify', {
+      method: 'POST',
+      body: JSON.stringify({ id, enable }),
+    });
+    if (result.success) {
+      toast.success(enable ? '已开启网站离线通知' : '已关闭网站离线通知');
+      void loadOfflineTab(true);
+    } else {
+      toast.error(result.error || '操作失败');
+    }
+  };
+
+  const openWebsiteEditDialog = (website: OfflineWebsite) => {
+    setEditingWebsiteId(website.id);
+    setWebsiteEditForm({
+      enable: website.offline_notify_enabled !== false,
+      grace_period: website.grace_period_sec || DEFAULT_OFFLINE_GRACE_PERIOD,
+    });
+    setWebsiteEditDialogOpen(true);
+  };
+
+  const saveWebsiteEdit = async () => {
+    if (editingWebsiteId == null) return;
+    const grace = Number(websiteEditForm.grace_period);
+    if (!Number.isInteger(grace) || grace < 1800 || grace > 86400) {
+      toast.error('宽限期必须是 1800–86400 秒的整数');
+      return;
+    }
+    const result = await apiFetch('/admin/websites/offline-notify', {
+      method: 'POST',
+      body: JSON.stringify({
+        id: editingWebsiteId,
+        enable: websiteEditForm.enable,
+        grace_period: grace,
+      }),
+    });
+    if (result.success) {
+      toast.success('已更新');
+      setWebsiteEditDialogOpen(false);
+      void loadOfflineTab(true);
+    } else {
+      toast.error(result.error || '更新失败');
     }
   };
 
@@ -702,7 +772,8 @@ export default function AdminNotifications() {
     }
   };
 
-  const offlineStatsCount = offlineNotifications.filter((n) => n.enable).length;
+  const offlineStatsCount = offlineNotifications.filter((n) => n.enable).length
+    + offlineWebsites.filter((w) => w.offline_notify_enabled !== false).length;
   const expiryStatsCount = expiryNotifications.filter((n) => n.enable).length;
   const notificationMethod = settings.notification_method || 'telegram';
   const selectedNotificationChannels = parseNotificationMethod(notificationMethod);
@@ -780,7 +851,7 @@ export default function AdminNotifications() {
           <Flex className="notification-client-toolbar" align="center" justify="between" gap="2" mb="3">
             <TextField.Root
               className="notification-inline-search"
-              placeholder="搜索服务器"
+              placeholder="搜索服务器 / 网址"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             >
@@ -1313,6 +1384,67 @@ export default function AdminNotifications() {
               </Table.Root>
               </div>
             )}
+              <Flex align="center" justify="between" mt="4" mb="2">
+                <Text size="3" weight="bold">网址</Text>
+                <Text size="1" color="gray">共 {filteredWebsites.length} 个</Text>
+              </Flex>
+              {filteredWebsites.length === 0 ? (
+                <Flex justify="center" py="4">
+                  <Text color="gray">暂无匹配的网址</Text>
+                </Flex>
+              ) : (
+                <div style={{ maxHeight: 'calc(100vh - 320px)', overflow: 'auto' }}>
+                  <Table.Root className="notification-config-table" variant="surface">
+                    <Table.Header>
+                      <Table.Row>
+                        <Table.ColumnHeaderCell>网址</Table.ColumnHeaderCell>
+                        <Table.ColumnHeaderCell width="76px"><NotificationTableHeader label="状态" /></Table.ColumnHeaderCell>
+                        <Table.ColumnHeaderCell width="112px"><NotificationTableHeader label="宽限期" unit="秒" /></Table.ColumnHeaderCell>
+                        <Table.ColumnHeaderCell width="170px"><NotificationTableHeader label="最后通知" /></Table.ColumnHeaderCell>
+                        <Table.ColumnHeaderCell width="132px"><NotificationTableHeader label="操作" /></Table.ColumnHeaderCell>
+                      </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                      {filteredWebsites.map((website) => {
+                        const enabled = website.offline_notify_enabled !== false;
+                        const gracePeriod = website.grace_period_sec || DEFAULT_OFFLINE_GRACE_PERIOD;
+                        const lastNotified = website.last_notified_at;
+                        const lastNotifiedText = lastNotified
+                          ? new Date(lastNotified).getFullYear() < 2000
+                            ? '从未触发'
+                            : new Date(lastNotified).toLocaleString('zh-CN')
+                          : '-';
+                        return (
+                          <Table.Row key={website.id}>
+                            <Table.Cell>
+                              <Text size="2" weight="medium">{website.name || website.url || `#${website.id}`}</Text>
+                              {website.url && <Text size="1" color="gray" ml="2" style={{ wordBreak: 'break-all' }}>{website.url}</Text>}
+                            </Table.Cell>
+                            <Table.Cell>
+                              <Switch
+                                size="1"
+                                checked={enabled}
+                                onCheckedChange={(v) => toggleWebsiteOffline(website.id, v)}
+                              />
+                            </Table.Cell>
+                            <Table.Cell>
+                              <Text size="2">{gracePeriod}</Text>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <Text size="1" color="gray">{lastNotifiedText}</Text>
+                            </Table.Cell>
+                            <Table.Cell>
+                              <Button size="1" variant="soft" onClick={() => openWebsiteEditDialog(website)}>
+                                <Pencil size={13} /> 编辑
+                              </Button>
+                            </Table.Cell>
+                          </Table.Row>
+                        );
+                      })}
+                    </Table.Body>
+                  </Table.Root>
+                </div>
+              )}
               </>
             )}
           </Tabs.Content>
@@ -1510,6 +1642,47 @@ export default function AdminNotifications() {
           <Flex gap="2" justify="end" mt="4">
             <Button variant="soft" color="gray" onClick={() => setEditDialogOpen(false)}>取消</Button>
             <Button onClick={saveSingleEdit}>保存</Button>
+          </Flex>
+        </Dialog.Content>
+      </Dialog.Root>
+
+      {/* ─── Website Offline Edit Dialog ─── */}
+      <Dialog.Root open={websiteEditDialogOpen} onOpenChange={setWebsiteEditDialogOpen}>
+        <Dialog.Content style={{ maxWidth: 420 }}>
+          <Dialog.Title>编辑网站离线通知</Dialog.Title>
+          <Dialog.Description size="2" mb="3">
+            {editingWebsiteId != null && (
+              <Text size="2">
+                {offlineWebsites.find((w) => w.id === editingWebsiteId)?.name || offlineWebsites.find((w) => w.id === editingWebsiteId)?.url || `#${editingWebsiteId}`}
+              </Text>
+            )}
+          </Dialog.Description>
+          <Flex direction="column" gap="3">
+            <label>
+              <Text size="2" weight="bold">状态</Text>
+              <Flex mt="1">
+                <Switch checked={websiteEditForm.enable} onCheckedChange={(v) => setWebsiteEditForm({ ...websiteEditForm, enable: v })} />
+                <Text size="2" ml="2" color="gray">{websiteEditForm.enable ? '已开启' : '已关闭'}</Text>
+              </Flex>
+            </label>
+            <label>
+              <Text size="2" weight="bold">宽限期 (秒)</Text>
+              <TextField.Root
+                type="number"
+                min="1800"
+                max="86400"
+                value={websiteEditForm.grace_period}
+                onChange={(e) => setWebsiteEditForm({ ...websiteEditForm, grace_period: Number(e.target.value) })}
+                mt="1"
+              />
+              <Text size="1" color="gray" mt="1">
+                网站失效超过该时间后才会发送通知，最少 1800 秒（30 分钟）
+              </Text>
+            </label>
+          </Flex>
+          <Flex gap="2" justify="end" mt="4">
+            <Button variant="soft" color="gray" onClick={() => setWebsiteEditDialogOpen(false)}>取消</Button>
+            <Button onClick={saveWebsiteEdit}>保存</Button>
           </Flex>
         </Dialog.Content>
       </Dialog.Root>

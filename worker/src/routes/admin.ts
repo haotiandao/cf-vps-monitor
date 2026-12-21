@@ -2040,6 +2040,43 @@ adminRoutes.post('/websites/edit', async (c) => {
   }
 });
 
+adminRoutes.post('/websites/offline-notify', async (c) => {
+  try {
+    const parsed = await readAdminJsonObject(c);
+    if (!parsed.ok) return parsed.response;
+    const body = parsed.body;
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id <= 0) return c.json({ error: '网站监控 ID 无效' }, 400);
+    const updates: { offline_notify_enabled?: boolean; grace_period_sec?: number } = {};
+    if (body.enable !== undefined) {
+      if (typeof body.enable !== 'boolean') return c.json({ error: 'enable 必须是布尔值' }, 400);
+      updates.offline_notify_enabled = body.enable;
+    }
+    if (body.grace_period !== undefined) {
+      const grace = Number(body.grace_period);
+      if (!Number.isInteger(grace) || grace < 1800 || grace > 86400) {
+        return c.json({ error: '宽限期必须是 1800–86400 秒的整数' }, 400);
+      }
+      updates.grace_period_sec = grace;
+    }
+    if (Object.keys(updates).length === 0) return c.json({ error: '缺少要修改的参数' }, 400);
+    const database = getDatabase(c.env);
+    const monitor = await db.setWebsiteOfflineNotification(database, id, updates);
+    if (!monitor) return c.json({ error: '网站监控不存在' }, 404);
+    invalidateWebsiteMonitorPublicState(c, { upsert: [monitor] });
+    runAdminBackground(c, db.insertAuditLog(
+      database,
+      c.get('username')!,
+      'website_offline_notify',
+      `网站离线通知: ${monitor.name} ${updates.offline_notify_enabled === undefined ? '' : (updates.offline_notify_enabled ? '开启' : '关闭')} 宽限期 ${monitor.grace_period_sec} 秒`,
+    ));
+    return c.json({ success: true, monitor });
+  } catch (error) {
+    console.error('[admin] website offline notify update failed:', sanitizeSetupDiagnosticDetail(error));
+    return c.json({ error: '设置失败' }, 500);
+  }
+});
+
 adminRoutes.post('/websites/visibility', async (c) => {
   try {
     const parsed = await readAdminJsonObject(c);

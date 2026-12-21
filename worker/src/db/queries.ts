@@ -344,6 +344,14 @@ export async function reorderWebsiteMonitors(database: QueryDatabase, orderedIds
   return sba.reorderSupabaseWebsiteMonitors(database.env, orderedIds);
 }
 
+export async function setWebsiteOfflineNotification(
+  database: QueryDatabase,
+  id: number,
+  updates: { offline_notify_enabled?: boolean; grace_period_sec?: number },
+): Promise<t.WebsiteMonitor | null> {
+  return sba.setSupabaseWebsiteOfflineNotify(database.env, id, updates);
+}
+
 export async function setWebsiteMonitorVisibility(database: QueryDatabase, id: number, hidden: boolean): Promise<boolean> {
   return sba.setSupabaseWebsiteMonitorVisibility(database.env, id, hidden);
 }

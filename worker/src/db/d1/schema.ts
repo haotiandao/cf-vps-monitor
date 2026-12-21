@@ -202,6 +202,7 @@ CREATE TABLE IF NOT EXISTS website_monitors (
   grace_period_sec INTEGER NOT NULL DEFAULT 1800,
   enabled INTEGER NOT NULL DEFAULT 1,
   hidden INTEGER NOT NULL DEFAULT 1,
+  offline_notify_enabled INTEGER NOT NULL DEFAULT 1,
   agent_probe_mode TEXT NOT NULL DEFAULT 'country_auto',
   agent_probe_clients TEXT NOT NULL DEFAULT '[]',
   agent_probe_limit INTEGER NOT NULL DEFAULT 3,
