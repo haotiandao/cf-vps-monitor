@@ -82,7 +82,7 @@ export const SETTING_SCHEMA = {
   },
   update_repository_url: {
     type: 'string',
-    defaultValue: 'https://github.com/w87051809/cf-vps-monitor',
+    defaultValue: 'https://github.com/haotiandao/cf-vps-monitor',
     public: false,
     maxLength: 256,
   },

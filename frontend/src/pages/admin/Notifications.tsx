@@ -160,7 +160,7 @@ export default function AdminNotifications() {
     const nextTab = toNotificationTab(value);
     setActiveTab(nextTab);
     setSelectedClients([]);
-    navigate(`/87051809/notifications/${nextTab}`);
+    navigate(`/htd/notifications/${nextTab}`);
   };
 
   const setTabBusy = useCallback((tab: NotificationTab, busy: boolean) => {
@@ -980,13 +980,13 @@ export default function AdminNotifications() {
                       <label className="notification-webhook-field notification-qq-url">
                         <Text className="notification-webhook-field-label" size="2" weight="medium">NapCat WebUI 接口</Text>
                         <Text className="notification-webhook-field-description" size="1" color="gray">
-                          只用于 QQ 通知，例如 https://qq.1089.ltd/api/webqq/messages
+                          只用于 QQ 通知，例如 https://qq.example.com/api/webqq/messages
                         </Text>
                         <TextField.Root
                           size="2"
                           value={settings.qq_notification_url || ''}
                           onChange={(event) => updateSetting('qq_notification_url', event.target.value)}
-                          placeholder="https://qq.1089.ltd/api/webqq/messages"
+                          placeholder="https://qq.example.com/api/webqq/messages"
                         />
                       </label>
 
@@ -1012,7 +1012,7 @@ export default function AdminNotifications() {
                           size="2"
                           value={settings.qq_notification_target_id || ''}
                           onChange={(event) => updateSetting('qq_notification_target_id', event.target.value)}
-                          placeholder="87051809"
+                          placeholder="123456789"
                         />
                       </label>
 

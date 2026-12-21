@@ -14,7 +14,7 @@ v2.0.2 是一次面向长期运行的整理版本。数据层改用 Cloudflare D
 - Webhook 回到通用回调定位，继续支持 Slack、Discord、飞书、钉钉、企业微信和自定义 HTTPS 接口。
 - 后台新增 QQ 配置区，支持接口地址、发送类型、目标 QQ/群号、WebUI Token、重试次数和测试发送。
 - 项目名称、页面标题、后台默认显示统一为“探针面板”。
-- Agent 默认仓库切换为 `w87051809/cf-vps-monitor`。
+- Agent 默认仓库切换为 `haotiandao/cf-vps-monitor`。
 - Linux、Windows、OpenWrt/iStoreOS 安装脚本补齐兼容逻辑，国内网络可配置 GitHub 代理或自托管二进制。
 
 ### 影响范围
@@ -45,7 +45,7 @@ v2.0.2 是一次面向长期运行的整理版本。数据层改用 Cloudflare D
 NapCat WebUI 接口示例：
 
 ```text
-https://qq.1089.ltd/api/webqq/messages
+https://qq.example.com/api/webqq/messages
 ```
 
 配置完成后，可在 QQ 配置区单独测试发送。发送失败会按设置重试，最多 3 次。

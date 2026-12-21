@@ -36,12 +36,12 @@ assert.equal(normalizeSettingValue('webhook_headers_json', '{"X-Test":1}').ok, f
 assert.equal(normalizeSettingValue('webhook_content_type', 'application/json; charset=utf-8').ok, true);
 assert.equal(normalizeSettingValue('webhook_content_type', 'application/json\r\nX-Bad: 1').ok, false);
 assert.deepEqual(
-  normalizeSettingValue('qq_notification_url', 'https://qq.1089.ltd/api/webqq/messages'),
-  { ok: true, value: 'https://qq.1089.ltd/api/webqq/messages' },
+  normalizeSettingValue('qq_notification_url', 'https://qq.example.com/api/webqq/messages'),
+  { ok: true, value: 'https://qq.example.com/api/webqq/messages' },
 );
 assert.deepEqual(normalizeSettingValue('qq_notification_target_type', 'private'), { ok: true, value: 'private' });
 assert.deepEqual(normalizeSettingValue('qq_notification_target_type', 'group'), { ok: true, value: 'group' });
-assert.deepEqual(normalizeSettingValue('qq_notification_target_id', '87051809'), { ok: true, value: '87051809' });
+assert.deepEqual(normalizeSettingValue('qq_notification_target_id', '123456789'), { ok: true, value: '123456789' });
 assert.equal(normalizeSettingValue('qq_notification_target_id', 'abc').ok, false);
 assert.deepEqual(normalizeSettingValue('qq_notification_retry_count', '2'), { ok: true, value: '2' });
 assert.deepEqual(normalizeSettingValue('update_mode', 'fork'), { ok: false, error: '未知设置: update_mode' });

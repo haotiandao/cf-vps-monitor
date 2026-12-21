@@ -3,6 +3,7 @@ import { Flex, Card, Text, Heading, Badge, Grid, Box, Button, TextField, Tabs } 
 import { Activity, Bell, Cloud, Code2, Database, Github, Monitor, ShieldCheck, Server, Zap } from 'lucide-react';
 import { formatAppVersion } from '../../utils/version';
 import { useApi } from '../../contexts/AuthContext';
+import { CF_MONITOR_GITHUB_URL, CF_MONITOR_REPOSITORY } from '../../utils/projectLinks';
 
 interface VersionInfo {
   version: string;
@@ -179,7 +180,7 @@ export default function AdminAbout() {
                     <Badge size="2" variant="soft" color="green">Cloudflare Workers</Badge>
                   </Flex>
                 </Box>
-                <Button variant="soft" onClick={() => openExternal('https://github.com/w87051809/cf-vps-monitor')} aria-label="GitHub">
+                <Button variant="soft" onClick={() => openExternal(CF_MONITOR_GITHUB_URL)} aria-label="GitHub">
                   <Github size={16} />
                 </Button>
               </Flex>
@@ -256,12 +257,12 @@ export default function AdminAbout() {
                     }))}
                   />
                   <Text as="p" size="1" color="gray" mt="1">
-                    填写当前 Worker 连接并部署的 Fork 仓库地址，不是官方更新源。
+                    填写当前 Worker 连接并部署的仓库地址，默认已指向本仓库，用于生成同步更新入口。
                   </Text>
                 </Box>
 
                 <Flex align="center" justify="between" gap="3" wrap="wrap" mt="auto">
-                  <Text size="1" color="gray">更新源：w87051809/cf-vps-monitor/main</Text>
+                  <Text size="1" color="gray">更新源：{CF_MONITOR_REPOSITORY}/main</Text>
                   <Flex align="center" gap="2">
                     {updateSettingsMessage && (
                       <Text size="1" color={updateSettingsMessage === '已保存' ? 'green' : 'red'}>{updateSettingsMessage}</Text>

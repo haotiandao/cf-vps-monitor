@@ -308,8 +308,7 @@ function bundledAgentScript(c: AppContext, file: 'install.sh' | 'install-linux.s
 }
 
 const AGENT_RELEASE_REPOSITORIES = [
-  'w87051809/cf-vps-monitor',
-  'kadidalax/cf-vps-monitor',
+  'haotiandao/cf-vps-monitor',
 ] as const;
 
 const ALLOWED_AGENT_RELEASE_FILES = new Set([

@@ -95,7 +95,7 @@ function Set-InstanceDefaults {
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repository = "haotiandao/cf-vps-monitor"
-$binaryFallbackRepository = "kadidalax/cf-vps-monitor"
+$binaryFallbackRepository = "haotiandao/cf-vps-monitor"
 $branch = "main"
 $autoBinaryUrl = $false
 

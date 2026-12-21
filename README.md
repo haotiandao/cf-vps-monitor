@@ -2,7 +2,7 @@
 
 基于 Cloudflare Workers 的 VPS 探针面板。前端、API 和定时任务运行在 Worker 上，数据存放在 Cloudflare D1，实时状态由 Durable Objects 维护。
 
-当前仓库已经按自用生产环境整理，默认域名、项目名称、Agent 下载源和通知配置都指向 `w87051809/cf-vps-monitor`。
+当前仓库已经按自用生产环境整理：仓库与 Agent 下载源指向 `haotiandao/cf-vps-monitor`，默认面板域名为 `https://example.com`，通知配置使用通用示例或由后台自行填写。
 
 当前版本：`v2.0.2`
 
@@ -23,7 +23,7 @@
 - 实时状态：Cloudflare Durable Objects
 - 数据库：Cloudflare D1
 - 服务器探针：Go Agent
-- 默认面板域名：`https://vpsjk.1089.ltd`
+- 默认面板域名：`https://example.com`
 
 ## Cloudflare 绑定
 
@@ -60,7 +60,7 @@ npm run deploy
 首次部署后访问：
 
 ```text
-https://vpsjk.1089.ltd/db-init
+https://example.com/db-init
 ```
 
 创建管理员后，初始化接口会自动锁定。
@@ -72,13 +72,13 @@ https://vpsjk.1089.ltd/db-init
 安装脚本默认从当前面板域名加载：
 
 ```text
-https://vpsjk.1089.ltd/agent/install.sh
+https://example.com/agent/install.sh
 ```
 
 项目默认仓库已经改为：
 
 ```text
-https://github.com/w87051809/cf-vps-monitor
+https://github.com/haotiandao/cf-vps-monitor
 ```
 
 ## 安全建议

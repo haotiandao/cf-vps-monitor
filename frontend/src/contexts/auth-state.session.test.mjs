@@ -3,6 +3,6 @@ import assert from 'node:assert/strict';
 const { shouldCheckAdminSessionOnLoad } = await import('./auth-state.ts');
 
 assert.equal(shouldCheckAdminSessionOnLoad('/'), true);
-assert.equal(shouldCheckAdminSessionOnLoad('/87051809'), true);
-assert.equal(shouldCheckAdminSessionOnLoad('/87051809/login'), true);
+assert.equal(shouldCheckAdminSessionOnLoad('/htd'), true);
+assert.equal(shouldCheckAdminSessionOnLoad('/htd/login'), true);
 

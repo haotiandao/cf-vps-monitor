@@ -121,7 +121,7 @@ const notification = { subject: '测试标题', body: '测试正文' };
     qq_notification_url: 'https://qq.example.com/api/webqq/messages',
     qq_notification_token: 'token',
     qq_notification_target_type: 'private',
-    qq_notification_target_id: '87051809',
+    qq_notification_target_id: '123456789',
     qq_notification_retry_count: '2',
   }, notification, {
     deps: {
@@ -138,7 +138,7 @@ const notification = { subject: '测试标题', body: '测试正文' };
       url: 'https://qq.example.com/api/webqq/messages',
       token: 'token',
       targetType: 'private',
-      targetId: '87051809',
+      targetId: '123456789',
       retryCount: 2,
     },
     message: notification,

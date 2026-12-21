@@ -9,11 +9,11 @@ const [app, login, layout, adminLayout, adminMenu] = await Promise.all([
   readFile(new URL('./pages/admin/adminMenu.tsx', import.meta.url), 'utf8'),
 ]);
 
-assert.match(app, /<Route path="\/87051809" element=\{<AdminLayout \/>\}>/);
-assert.match(app, /<Route path="\/87051809\/login" element=\{<Login \/>\}/);
+assert.match(app, /<Route path="\/htd" element=\{<AdminLayout \/>\}>/);
+assert.match(app, /<Route path="\/htd\/login" element=\{<Login \/>\}/);
 assert.doesNotMatch(app, /<Route path="\/(?:admin|admin\/login|login)"/);
-assert.match(login, /startsWith\('\/87051809'\).*'\/87051809'/s);
-assert.match(layout, /navigate\("\/87051809"\)/);
-assert.match(adminLayout, /navigate\("\/87051809\/login"/);
-assert.match(adminMenu, /path: '\/87051809'/);
+assert.match(login, /startsWith\('\/htd'\).*'\/htd'/s);
+assert.match(layout, /navigate\("\/htd"\)/);
+assert.match(adminLayout, /navigate\("\/htd\/login"/);
+assert.match(adminMenu, /path: '\/htd'/);
 assert.doesNotMatch(adminMenu, /['"]\/admin(?:\/|['"])/);
