@@ -57,6 +57,7 @@ type RuntimeBindings = {
   JWT_SECRET?: string;
   SETUP_DIAGNOSTICS_ENABLED?: string;
   CURRENT_GIT_COMMIT?: string;
+  GITHUB_TOKEN?: string;
 };
 
 // Wrangler owns configured bindings; this adds runtime-only optional values.

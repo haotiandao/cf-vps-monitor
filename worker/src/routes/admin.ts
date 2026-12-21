@@ -1293,26 +1293,32 @@ function updateString(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-async function fetchGitHubJson<T>(path: string): Promise<T> {
-  const response = await fetch(`https://api.github.com/${path}`, {
-    headers: {
-      'Accept': 'application/vnd.github+json',
-      'User-Agent': 'cf-vps-monitor-update-check',
-    },
-  });
+async function fetchGitHubJson<T>(path: string, token?: string): Promise<T> {
+  const headers: Record<string, string> = {
+    'Accept': 'application/vnd.github+json',
+    'User-Agent': 'cf-vps-monitor-update-check',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`https://api.github.com/${path}`, { headers });
   if (!response.ok) {
+    if (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0') {
+      throw new Error('GitHub API rate limit exceeded');
+    }
     throw new Error(`GitHub API returned ${response.status}`);
   }
   return await response.json();
 }
 
-function fetchLatestCommit(repository: string): Promise<GitHubCommitInfo> {
-  return fetchGitHubJson<GitHubCommitInfo>(`repos/${repository}/commits/${OFFICIAL_UPDATE_BRANCH}`);
+function fetchLatestCommit(repository: string, token?: string): Promise<GitHubCommitInfo> {
+  return fetchGitHubJson<GitHubCommitInfo>(`repos/${repository}/commits/${OFFICIAL_UPDATE_BRANCH}`, token);
 }
 
-async function fetchLatestWorkerVersion(repository: string, commitSha: string): Promise<string> {
+async function fetchLatestWorkerVersion(repository: string, commitSha: string, token?: string): Promise<string> {
+  const headers: Record<string, string> = { 'User-Agent': 'cf-vps-monitor-update-check' };
+  if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`https://raw.githubusercontent.com/${repository}/${commitSha}/worker/package.json`, {
-    headers: { 'User-Agent': 'cf-vps-monitor-update-check' },
+    headers,
   });
   if (!response.ok) return 'dev';
   const body = await response.json().catch(() => null);
@@ -1334,10 +1340,11 @@ async function buildCommitUpdateResult(
   repository: string,
   deploymentRepositoryUrl: string,
   currentCommitRaw: string | undefined,
+  githubToken?: string,
 ): Promise<UpdateCheckResult> {
-  const commit = await fetchLatestCommit(repository);
+  const commit = await fetchLatestCommit(repository, githubToken);
   const latestCommit = normalizeGitSha(updateString(commit.sha));
-  const latestVersion = await fetchLatestWorkerVersion(repository, latestCommit);
+  const latestVersion = await fetchLatestWorkerVersion(repository, latestCommit, githubToken);
   const currentCommit = normalizeGitSha(currentCommitRaw);
   const repositoryUrl = repositoryUrlFromRepositoryUrl(deploymentRepositoryUrl);
   const message = updateString(commit.commit?.message);
@@ -1364,14 +1371,39 @@ adminRoutes.get('/update-check', async (c) => {
     const repository = OFFICIAL_UPDATE_REPOSITORY;
     const currentCommit = normalizeGitSha(c.env.CURRENT_GIT_COMMIT);
     const cacheKey = `${repository}:${OFFICIAL_UPDATE_BRANCH}:commit:${repositoryUrl}:${currentCommit}`;
+    const refresh = c.req.query('refresh') === '1';
+
+    // 跨实例边缘缓存：同一结果在缓存有效期内由所有 Worker 实例复用，减少 GitHub API 调用与限额消耗
+    let edgeCache: Cache | null = null;
+    let edgeCacheKey: Request | null = null;
+    try {
+      edgeCache = (caches as unknown as { default?: Cache }).default ?? null;
+      if (edgeCache && !refresh) {
+        const cacheUrl = new URL(c.req.url);
+        cacheUrl.pathname = '/__cache/update-check';
+        cacheUrl.search = `?repo=${encodeURIComponent(repository)}&branch=${encodeURIComponent(OFFICIAL_UPDATE_BRANCH)}&commit=${encodeURIComponent(currentCommit)}&url=${encodeURIComponent(repositoryUrl)}`;
+        edgeCacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+        const cached = await edgeCache.match(edgeCacheKey);
+        if (cached) return cached;
+      }
+    } catch {
+      edgeCache = null;
+      edgeCacheKey = null;
+    }
+
     const cached = updateCheckCache.get(cacheKey);
-    if (c.req.query('refresh') !== '1' && cached && cached.expiresAt > now) {
+    if (!refresh && cached && cached.expiresAt > now) {
       return c.json(cached.value);
     }
 
-    const result = await buildCommitUpdateResult(repository, repositoryUrl, currentCommit);
+    const result = await buildCommitUpdateResult(repository, repositoryUrl, currentCommit, c.env.GITHUB_TOKEN);
     updateCheckCache.set(cacheKey, { expiresAt: now + UPDATE_CHECK_CACHE_MS, value: result });
-    return c.json(result);
+    const response = c.json(result);
+    if (edgeCache && edgeCacheKey) {
+      response.headers.set('Cache-Control', `public, max-age=${Math.floor(UPDATE_CHECK_CACHE_MS / 1000)}`);
+      c.executionCtx.waitUntil(edgeCache.put(edgeCacheKey, response.clone()).catch(() => undefined));
+    }
+    return response;
   } catch (error) {
     return c.json({
       error: 'Update check failed',

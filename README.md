@@ -39,7 +39,7 @@ Worker 需要这些绑定：
 
 ## 部署
 
-部署前确认 Cloudflare 已绑定 D1、Durable Objects，并设置好 `JWT_SECRET`。
+部署前确认 Cloudflare 已绑定 D1、Durable Objects，并设置好 `JWT_SECRET`（例如：`npx wrangler secret put JWT_SECRET`，至少 32 字节随机字符串）。
 
 ```bash
 npm install
@@ -53,6 +53,14 @@ npm run deploy
 - `workers_dev = false`
 - `preview_urls = false`
 - D1 绑定名必须是 `DB`
+
+## 后台入口
+
+后台路径默认为 `/htd`，例如：
+
+```text
+https://example.com/htd/login
+```
 
 ## 初始化数据库
 

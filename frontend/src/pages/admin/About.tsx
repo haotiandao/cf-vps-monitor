@@ -238,11 +238,11 @@ export default function AdminAbout() {
               <Flex direction="column" gap="3" className="admin-about-update-card">
                 <Box>
                   <Heading size="3">更新设置</Heading>
-                  <Text as="p" size="2" color="gray" mt="1">检测方式：推送编码。官方仓库最新编码不同即视为有更新。</Text>
+                  <Text as="p" size="2" color="gray" mt="1">检测方式：提交编码与版本号。仓库最新提交或版本不同即视为有更新。</Text>
                 </Box>
 
                 <Text size="1" className="admin-about-warning">
-                  当前只支持 Fork 仓库通过 GitHub Sync fork 同步更新。一键部署自动创建的仓库不保证包含更新工作流，已不再作为后台更新方式。
+                  检测对比的是内置仓库与你填写的部署仓库。需要更新代码时，请在 GitHub 上操作对应仓库后重新部署 Worker。
                 </Text>
 
                 <Box>
@@ -317,13 +317,13 @@ export default function AdminAbout() {
                   </Text>
                 )}
                 {updateInfo && !updateInfo.upgrade_url && !updateInfo.error && (
-                  <Text size="2" color="orange">请先保存你的 Fork 部署仓库地址，才能生成更新入口。</Text>
+                  <Text size="2" color="orange">请先保存部署仓库地址，才能生成仓库入口。</Text>
                 )}
 
                 <Flex gap="2" wrap="wrap" mt="auto">
                   <Button variant="soft" onClick={() => loadUpdateInfo(true)} disabled={updateLoading}>重新检测</Button>
                   <Button variant="soft" disabled={!updateInfo?.source_url} onClick={() => openExternal(updateInfo?.source_url)}>查看更新</Button>
-                  <Button disabled={!updateInfo?.upgrade_url || !updateInfo?.has_update} onClick={() => openExternal(updateInfo?.upgrade_url)}>前往同步 Fork</Button>
+                  <Button disabled={!updateInfo?.upgrade_url || !updateInfo?.has_update} onClick={() => openExternal(updateInfo?.upgrade_url)}>前往仓库</Button>
                 </Flex>
               </Flex>
             </Card>

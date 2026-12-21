@@ -7,11 +7,11 @@ preview_urls = false
 
 [observability]
 enabled = true
-head_sampling_rate = 1
+head_sampling_rate = 0.2
 
 [observability.logs]
 invocation_logs = true
-head_sampling_rate = 1
+head_sampling_rate = 0.2
 
 [placement]
 mode = "smart"
@@ -41,6 +41,7 @@ database_name = "cf-vps-monitor"
 database_id = "597b859a-88fd-4140-8331-ab1bcf455eb1"
 
 [vars]
+# 可选 Secret：GITHUB_TOKEN —— 更新检查用，可提高 GitHub API 匿名限额
 
 [assets]
 directory = "frontend/dist"

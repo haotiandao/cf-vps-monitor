@@ -9,8 +9,8 @@ const {
   shortGitSha,
 } = await import('./update-check.ts');
 
-assert.equal(formatAppVersion('2.0.1'), 'v2.0.1');
-assert.equal(formatAppVersion('v2.0.1'), 'v2.0.1');
+assert.equal(formatAppVersion('1.0'), 'v1.0');
+assert.equal(formatAppVersion('v1.0'), 'v1.0');
 assert.equal(formatAppVersion(''), 'dev');
 
 assert.equal(canonicalGitHubRepositoryUrl('https://github.com/example/cf-vps-monitor'), 'https://github.com/example/cf-vps-monitor');
@@ -25,11 +25,11 @@ assert.equal(repositoryUrlFromRepositoryUrl('example/cf-vps-monitor'), 'https://
 assert.equal(shortGitSha('77D873F2552638E38BEBF1D18BC38DB7721042F5'), '77d873f');
 assert.equal(shortGitSha(undefined), '');
 
-assert.equal(compareAppVersions('2.0.1', '2.0.1'), 0);
-assert.equal(compareAppVersions('v2.0.1', '2.0.2'), -1);
-assert.equal(compareAppVersions('2.1.0', '2.0.9'), 1);
-assert.equal(compareAppVersions('dev', '2.0.1'), null);
+assert.equal(compareAppVersions('1.0', '1.0'), 0);
+assert.equal(compareAppVersions('v1.0', '1.1'), -1);
+assert.equal(compareAppVersions('1.2', '1.0.9'), 1);
+assert.equal(compareAppVersions('dev', '1.0'), null);
 
-assert.equal(isUpdateAvailable('2.0.1', '2.0.1', 'custom', 'official'), false);
-assert.equal(isUpdateAvailable('2.0.1', '2.0.2', 'custom', 'official'), true);
+assert.equal(isUpdateAvailable('1.0', '1.0', 'custom', 'official'), false);
+assert.equal(isUpdateAvailable('1.0', '1.1', 'custom', 'official'), true);
 assert.equal(isUpdateAvailable('dev', 'dev', 'custom', 'official'), true);
