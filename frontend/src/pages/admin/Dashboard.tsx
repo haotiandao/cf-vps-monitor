@@ -98,7 +98,7 @@ function optimisticAdminClient(created: CommandClient): AdminClient {
     disk_total: 0,
     group: '',
     tags: '',
-    hidden: false,
+    hidden: true,
     price: 0,
     billing_cycle: 0,
     currency: '$',

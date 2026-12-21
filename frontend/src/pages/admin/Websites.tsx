@@ -99,7 +99,7 @@ const emptyForm = {
   timeout_sec: 10,
   grace_period_sec: WEBSITE_ALERT_MIN_GRACE_SECONDS,
   enabled: true,
-  hidden: false,
+  hidden: true,
   agent_probe_mode: 'country_auto' as WebsiteAgentProbeMode,
   agent_probe_clients: [] as string[],
   agent_probe_limit: 3,

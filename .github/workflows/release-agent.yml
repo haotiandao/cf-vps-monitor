@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Agent version tag, for example v2.0.1
+        description: Agent version tag, for example v1.0
         required: true
         type: string
 
@@ -43,7 +43,7 @@ jobs:
           rm -rf dist
           mkdir -p dist
           agent_version="${AGENT_VERSION}"
-          if [[ ! "$agent_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.+][A-Za-z0-9][A-Za-z0-9.-]*)?$ ]]; then
+          if [[ ! "$agent_version" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?([-.+][A-Za-z0-9][A-Za-z0-9.-]*)?$ ]]; then
             echo "Invalid version: ${agent_version}" >&2
             exit 1
           fi

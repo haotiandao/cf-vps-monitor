@@ -243,7 +243,8 @@ export function validateWebsiteMonitorInput(input: Record<string, unknown>): Web
       timeout_sec,
       grace_period_sec,
       enabled: typeof input.enabled === 'boolean' ? input.enabled : true,
-      hidden: typeof input.hidden === 'boolean' ? input.hidden : false,
+      // 未显式指定时默认对游客隐藏
+      hidden: typeof input.hidden === 'boolean' ? input.hidden : true,
       agent_probe_mode,
       agent_probe_clients: readStringArray(input.agent_probe_clients),
       agent_probe_limit,

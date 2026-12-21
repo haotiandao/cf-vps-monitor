@@ -421,10 +421,11 @@ export async function createSupabaseClient(env: D1ApiEnv, client: Partial<Client
   const tokenHash = client.token_hash || await hashAgentToken(token);
   const uuid = client.uuid || crypto.randomUUID();
   const sortOrder = client.sort_order ?? (await first<{ next_order: number }>(env, 'select coalesce(max(sort_order), 0) + 1 as next_order from clients'))?.next_order ?? 1;
+  // 新服务器默认对游客隐藏，登录后台后才可见（需要公开时由管理员手动切换）
   await run(env, `
-    insert into clients (uuid, token, token_hash, token_rotated_at, name, sort_order)
-    values (?, ?, ?, ?, ?, ?)
-  `, [uuid, token, tokenHash, nowIso(), client.name || '', sortOrder]);
+    insert into clients (uuid, token, token_hash, token_rotated_at, name, hidden, sort_order)
+    values (?, ?, ?, ?, ?, ?, ?)
+  `, [uuid, token, tokenHash, nowIso(), client.name || '', 1, sortOrder]);
   return (await getSupabaseClient(env, uuid))!;
 }
 
@@ -1276,7 +1277,8 @@ export async function createSupabaseWebsiteMonitor(env: D1ApiEnv, monitor: Websi
     Number(monitor.timeout_sec || 10),
     Number(monitor.grace_period_sec || 1800),
     dbBool(monitor.enabled ?? true),
-    dbBool(monitor.hidden),
+    // 新网站监控默认对游客隐藏，登录后台后才可见
+    dbBool(monitor.hidden ?? true),
     monitor.agent_probe_mode || 'country_auto',
     jsonText(monitor.agent_probe_clients || []),
     Number(monitor.agent_probe_limit || 3),
