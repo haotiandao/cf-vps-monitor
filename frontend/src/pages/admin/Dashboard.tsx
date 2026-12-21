@@ -598,11 +598,13 @@ function GenerateCommandDialog({ client, open, onOpenChange }: { client: Command
   const [installOptions, setInstallOptions] = useState<AgentInstallOptions>(defaultAgentInstallOptions);
   const [agentToken, setAgentToken] = useState('');
   const [loadingToken, setLoadingToken] = useState(false);
+  const [showUninstallCmd, setShowUninstallCmd] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     if (open) {
       setInstallOptions({ ...defaultAgentInstallOptions });
+      setShowUninstallCmd(false);
       setAgentToken(client.token || '');
       fetchPublicSettings()
         .then(d => {
@@ -760,12 +762,35 @@ function GenerateCommandDialog({ client, open, onOpenChange }: { client: Command
           rows={5}
         />
         <Flex justify="end" gap="2" mt="3">
-          <Button color="red" variant="soft" onClick={() => copyToClipboard(uninstallAllCmd, '彻底卸载命令已复制')}>
+          <Button
+            color="red"
+            variant="soft"
+            onClick={() => {
+              setShowUninstallCmd(true);
+              void copyToClipboard(uninstallAllCmd, '彻底卸载命令已复制');
+            }}
+          >
             <Trash2 size={14} /> 彻底卸载
           </Button>
           <Button variant="soft" onClick={() => onOpenChange(false)}>关闭</Button>
           <Button onClick={() => copyToClipboard(editableCmd, '命令已复制')} disabled={loadingToken || !agentToken || !editableCmd.trim()}><Copy size={14} /> 复制命令</Button>
         </Flex>
+        {showUninstallCmd && (
+          <div style={{ marginTop: 12 }}>
+            <Text size="1" color="gray">
+              彻底卸载命令（请在目标服务器上以 root 执行；若未自动复制成功，请点击下方文本框全选后手动复制）：
+            </Text>
+            <TextArea
+              readOnly
+              className="admin-command-code"
+              value={uninstallAllCmd}
+              rows={4}
+              style={{ marginTop: 6 }}
+              onFocus={(event) => event.currentTarget.select()}
+              onClick={(event) => event.currentTarget.select()}
+            />
+          </div>
+        )}
       </Dialog.Content>
     </Dialog.Root>
   );
