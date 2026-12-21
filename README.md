@@ -74,11 +74,6 @@ https://example.com/db-init
 https://example.com/agent/install.sh
 ```
 
-项目默认仓库已经改为：
-
-```text
-https://github.com/haotiandao/cf-vps-monitor
-```
 
 ## 安全建议
 
