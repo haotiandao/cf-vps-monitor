@@ -221,7 +221,7 @@ export function ApiUnavailableNotice({ error }: { error: string }) {
 export default function Index() {
   const location = useLocation();
   const { authLoading, isAuthenticated } = useAuth();
-  const { liveData, error } = useLiveData();
+  const { liveData } = useLiveData();
   const monitorMode = new URLSearchParams(location.search).get('view') === 'websites' ? 'websites' : 'servers';
   const initialBootstrap = useMemo(() => getCachedPublicBootstrap(), []);
   const [clients, setClients] = useState<ClientInfo[]>(() => initialBootstrap?.clients || []);
@@ -421,7 +421,8 @@ export default function Index() {
     });
   }, [displayClients, offlinePosition, liveMap.online]);
 
-  const apiError = !clientsLoading && displayClients.length === 0 ? (clientsError || error) : null;
+  // ????????????????????? WebSocket ???????? Worker API ????????????????????
+  const apiError = !clientsLoading && displayClients.length === 0 ? clientsError : null;
 
   const statusCards = buildDashboardStatusCards(stats);
 
