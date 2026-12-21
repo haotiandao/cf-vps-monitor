@@ -4,7 +4,6 @@
 
 当前仓库已经按自用生产环境整理：仓库与 Agent 下载源指向 `haotiandao/cf-vps-monitor`，默认面板域名为 `https://example.com`，通知配置使用通用示例或由后台自行填写。
 
-当前版本：`v2.0.2`
 
 更新详情：[CHANGELOG.md](./CHANGELOG.md)
 
