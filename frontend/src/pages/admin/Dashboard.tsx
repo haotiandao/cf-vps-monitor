@@ -162,47 +162,41 @@ interface SortableRowProps {
   dragDisabled?: boolean;
 }
 
-function copyTextWithExecCommand(text: string): boolean {
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.top = '-9999px';
-    textarea.style.left = '-9999px';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    textarea.setSelectionRange(0, text.length);
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 async function copyToClipboard(text: string, message = '已复制到剪贴板'): Promise<boolean> {
   if (!text || !text.trim()) {
     toast.error('没有可复制的内容');
     return false;
   }
-  // 先走 execCommand：部分浏览器扩展（如 uBlock Origin 的 ClickFix 防护）会拦截/替换 navigator.clipboard.writeText
-  // 导致写入 Promise 成功但剪贴板实际未更新，这里优先用 textarea + execCommand 确保真实写入。
-  if (copyTextWithExecCommand(text)) {
-    toast.success(message);
-    return true;
-  }
+  // 优先用 navigator.clipboard（现代浏览器最可靠），失败再回退 execCommand
   try {
     await navigator.clipboard.writeText(text);
     toast.success(message);
     return true;
   } catch {
+    // execCommand 回退：部分浏览器扩展会拦截 clipboard API
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.width = '1px';
+      textarea.style.height = '1px';
+      textarea.style.opacity = '0.01';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (ok) {
+        toast.success(message);
+        return true;
+      }
+    } catch {
+      // ignore
+    }
     toast.error('复制失败，请手动复制命令');
     return false;
   }
@@ -714,7 +708,7 @@ function GenerateCommandDialog({ client, open, onOpenChange }: { client: Command
           </div>
         </Flex>
 
-        {platform === 'unix' && (
+        {platform === 'unix' && !showUninstallCmd && (
           <div className="serv00-first-use-notice">
             <Flex className="serv00-first-use-header" align="center" justify="between" gap="3">
               <div>
