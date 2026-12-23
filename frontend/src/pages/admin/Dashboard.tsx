@@ -407,16 +407,7 @@ function SortableNodeCard({ node, displayIndex, selectionMode, selected, onSelec
         </div>
 
         <div className="admin-node-card-body">
-          <div className="admin-node-card-ip-panel">
-            <Text className="admin-node-card-section-label" size="1" weight="bold">IP 地址</Text>
-            <div className="admin-node-ip-stack">
-              {node.ipv4 && <CopyableIp value={node.ipv4} />}
-              {node.ipv6 && <CopyableIp value={node.ipv6} muted />}
-              {!node.ipv4 && !node.ipv6 && <Text size="1" color="gray">-</Text>}
-            </div>
-          </div>
-
-          <div className="admin-node-card-meta-grid">
+        <div className="admin-node-card-meta-grid">
             <div className="admin-node-card-meta">
               <Text className="admin-node-card-section-label" size="1" weight="bold">Agent</Text>
               <Text className="admin-node-version-text" size="1" title={fullVersionTitle}>{agentVersion}</Text>
@@ -511,14 +502,7 @@ function SortableNodeTableRow({ node, displayIndex, selectionMode, selected, onS
         </button>
       </Table.Cell>
       <Table.Cell>
-        <div className="admin-server-region-cell">
-          <Text className="admin-server-table-text" size="2" title={node.region || '未知'}>{node.region || '-'}</Text>
-          <div className="admin-server-ip-stack">
-            {node.ipv4 && <CopyableIp value={node.ipv4} />}
-            {node.ipv6 && <CopyableIp value={node.ipv6} muted />}
-            {!node.ipv4 && !node.ipv6 && <Text size="1" color="gray">-</Text>}
-          </div>
-        </div>
+        <Text className="admin-server-table-text" size="2" title={node.region || '未知'}>{node.region || '-'}</Text>
       </Table.Cell>
       <Table.Cell>
         <Flex align="center" gap="2" className="admin-server-system-cell" title={fullVersionTitle}>
