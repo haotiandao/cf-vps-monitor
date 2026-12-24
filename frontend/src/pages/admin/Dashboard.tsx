@@ -201,34 +201,6 @@ async function copyToClipboard(text: string, message = '已复制到剪贴板'):
   }
 }
 
-function CopyableIp({ value, muted }: { value: string; muted?: boolean }) {
-  const family = value.includes(':') ? 'v6' : 'v4';
-  return (
-    <Flex align="center" gap="1" className={`admin-ip-line admin-ip-${family}`}>
-      <Text
-        size="1"
-        color={muted ? 'gray' : undefined}
-        title={value}
-        className="admin-ip-value"
-        style={{ fontFamily: 'monospace' }}
-      >
-        {value}
-      </Text>
-      <Tooltip content="复制 IP">
-        <IconButton
-          aria-label="复制 IP"
-          className="admin-ip-copy"
-          size="1"
-          variant="ghost"
-          onClick={() => copyToClipboard(value, 'IP 已复制')}
-        >
-          <Copy size={12} />
-        </IconButton>
-      </Tooltip>
-    </Flex>
-  );
-}
-
 function RowActionButton({
   label,
   color,
@@ -756,14 +728,12 @@ function DetailDialog({ client, open, onOpenChange }: { client: AdminClient; ope
   const fields: [string, string][] = [
     ['UUID', client.uuid], ['名称', client.name],
     ['创建时间', formatDetailTime(client.created_at)], ['已创建', formatCreatedDays(client.created_at)],
-    ['IPv4', client.ipv4 || '-'], ['IPv6', client.ipv6 || '-'],
     ['操作系统', client.os || '-'], ['架构', client.arch || '-'], ['内核', client.kernel_version || '-'],
     ['虚拟化', client.virtualization || '-'], ['CPU', client.cpu_name || '-'], ['CPU核心', String(client.cpu_cores || '-')],
     ['GPU', client.gpu_name || '-'], ['总内存', formatBytes(client.mem_total)], ['总磁盘', formatBytes(client.disk_total)],
     ['总Swap', formatBytes(client.swap_total)], ['区域', client.region || '-'], ['分组', client.group || '-'],
     ['标签', client.tags || '-'], ['客户端版本', client.version || '-'],
     ['Token 最近使用', formatDetailTime(client.token_last_used_at)],
-    ['Token 最近使用 IP', client.token_last_used_ip || '-'],
     ['Token 轮换时间', formatDetailTime(client.token_rotated_at)],
     ['更新时间', formatDetailTime(client.updated_at)],
   ];
@@ -777,13 +747,7 @@ function DetailDialog({ client, open, onOpenChange }: { client: AdminClient; ope
           {fields.map(([label, value]) => (
             <div key={label} className="admin-node-detail-row">
               <Text className="admin-node-detail-label" size="2" color="gray">{label}</Text>
-              {label === 'IPv4' && client.ipv4 ? (
-                <CopyableIp value={client.ipv4} />
-              ) : label === 'IPv6' && client.ipv6 ? (
-                <CopyableIp value={client.ipv6} muted />
-              ) : (
-                <Text className="admin-node-detail-value" size="2">{value}</Text>
-              )}
+              <Text className="admin-node-detail-value" size="2">{value}</Text>
             </div>
           ))}
         </Flex>
