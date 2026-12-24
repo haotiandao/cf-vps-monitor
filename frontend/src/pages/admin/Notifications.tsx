@@ -1331,7 +1331,6 @@ export default function AdminNotifications() {
                 <Table.Body>
                   {filteredClients.map((client) => {
                     const notification = notificationMap.get(client.uuid);
-                    const displayIp = clientDisplayIp(client);
                     const enabled = notification?.enable || false;
                     const gracePeriod = notification?.grace_period || DEFAULT_OFFLINE_GRACE_PERIOD;
                     const lastNotified = notification?.last_notified;
@@ -1357,7 +1356,6 @@ export default function AdminNotifications() {
                         </Table.Cell>
                         <Table.Cell>
                           <Text size="2" weight="medium">{client.name || '未命名'}</Text>
-                          {displayIp && <Text size="1" color="gray" ml="2">{displayIp}</Text>}
                         </Table.Cell>
                         <Table.Cell>
                           <Switch
@@ -1481,7 +1479,6 @@ export default function AdminNotifications() {
                 <Table.Body>
                   {filteredClients.map((client) => {
                     const notification = expiryNotificationMap.get(client.uuid);
-                    const displayIp = clientDisplayIp(client);
                     const enabled = notification?.enable || false;
                     const advanceDays = notification?.advance_days || 7;
                     const lastNotified = notification?.last_notified;
@@ -1510,7 +1507,6 @@ export default function AdminNotifications() {
                         </Table.Cell>
                         <Table.Cell>
                           <Text size="2" weight="medium">{client.name || '未命名'}</Text>
-                          {displayIp && <Text size="1" color="gray" ml="2">{displayIp}</Text>}
                         </Table.Cell>
                         <Table.Cell>
                           <Switch
