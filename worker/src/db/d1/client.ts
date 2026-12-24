@@ -427,6 +427,12 @@ export async function createSupabaseClient(env: D1ApiEnv, client: Partial<Client
     insert into clients (uuid, token, token_hash, token_rotated_at, name, hidden, sort_order)
     values (?, ?, ?, ?, ?, ?, ?)
   `, [uuid, token, tokenHash, nowIso(), client.name || '', 1, sortOrder]);
+  // 新服务器默认开启离线通知
+  await run(env, `
+    insert into offline_notifications (client, enable, grace_period, last_notified)
+    values (?, 1, 1800, null)
+    on conflict(client) do nothing
+  `, [uuid]);
   return (await getSupabaseClient(env, uuid))!;
 }
 
