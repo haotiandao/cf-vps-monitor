@@ -285,7 +285,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_logs_time ON audit_logs(time);
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
-  ('site_title', '探针面板'),
+  ('site_title', 'CF VPS Monitor'),
   ('site_description', 'Server monitor'),
   ('language', 'zh-CN'),
   ('record_enabled', 'true'),

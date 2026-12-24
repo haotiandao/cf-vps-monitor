@@ -195,7 +195,7 @@ export default function Login() {
             <img src={siteLogoUrl || '/app-icon.png'} alt="" />
           </Box>
           <Heading size="6" style={{ fontSize: '1.5rem', letterSpacing: '-0.02em', fontWeight: 700 }}>
-            探针面板
+            CF VPS Monitor
           </Heading>
           <Text size="2" color="gray" style={{ marginTop: '-2px' }}>
             Cloudflare 服务器监控探针
