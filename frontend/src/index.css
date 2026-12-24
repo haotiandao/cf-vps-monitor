@@ -350,14 +350,14 @@ body {
 .site-logo-preview {
   width: 58px;
   height: 58px;
-  border: 1px solid var(--monitor-border);
+  border: 1px solid #4a90d9;
   border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   color: var(--gray-9);
-  background: var(--monitor-panel-strong);
+  background: #4a90d9;
 }
 
 .site-logo-preview img {
@@ -1038,7 +1038,7 @@ html[data-monitor-theme='monitor'] .node-filter-panel {
   width: 76px;
   height: 76px;
   border-radius: 20px;
-  background: linear-gradient(135deg, var(--accent-9), var(--accent-10));
+  background: linear-gradient(135deg, #2d6cb8, #5ba3e0);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3241,7 +3241,7 @@ html[data-monitor-theme='monitor'] .node-filter-panel {
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--monitor-accent), var(--monitor-secondary));
+  background: linear-gradient(135deg, #2d6cb8, #5ba3e0);
   display: flex;
   align-items: center;
   justify-content: center;
