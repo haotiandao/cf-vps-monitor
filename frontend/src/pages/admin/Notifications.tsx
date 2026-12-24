@@ -692,7 +692,7 @@ export default function AdminNotifications() {
         method: 'POST',
         body: JSON.stringify({
           channel: 'telegram',
-          message: '探针面板 测试消息 - 通知配置成功!',
+          message: 'CF VPS Monitor 测试消息 - 通知配置成功!',
         }),
       });
       if (result.success) {
@@ -712,7 +712,7 @@ export default function AdminNotifications() {
         method: 'POST',
         body: JSON.stringify({
           channel: 'email',
-          message: '探针面板 测试消息 - 邮件通知配置成功!',
+          message: 'CF VPS Monitor 测试消息 - 邮件通知配置成功!',
           test_recipient: testRecipient.trim(),
         }),
       });
@@ -735,7 +735,7 @@ export default function AdminNotifications() {
         method: 'POST',
         body: JSON.stringify({
           channel: 'webhook',
-          message: '探针面板 测试消息 - Webhook 通知配置成功!',
+          message: 'CF VPS Monitor 测试消息 - Webhook 通知配置成功!',
         }),
       });
       if (result.success) {
@@ -757,7 +757,7 @@ export default function AdminNotifications() {
         method: 'POST',
         body: JSON.stringify({
           channel: 'qq',
-          message: '探针面板 测试消息 - QQ 通知配置成功!',
+          message: 'CF VPS Monitor 测试消息 - QQ 通知配置成功!',
         }),
       });
       if (result.success) {
@@ -975,7 +975,7 @@ export default function AdminNotifications() {
                         <div>
                           <SettingInput
                             label="发件人名称"
-                            value={settings.email_smtp_from_name || '探针面板'}
+                            value={settings.email_smtp_from_name || 'CF VPS Monitor'}
                             onChange={(value) => updateSetting('email_smtp_from_name', value)}
                             width="18ch"
                           />

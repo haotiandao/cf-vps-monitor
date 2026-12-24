@@ -463,7 +463,7 @@ app.get('/api/version', (c) => {
   const gitCommit = shortGitSha(c.env.CURRENT_GIT_COMMIT);
   return c.json({
     version: appVersion,
-    name: '探针面板',
+    name: 'CF VPS Monitor',
     hash: gitCommit || 'dev',
     build: gitCommit || `release-${appVersion}`,
   });
@@ -475,7 +475,7 @@ app.get('/api/version', (c) => {
 app.notFound((c) => {
   const url = new URL(c.req.url);
   if (!url.pathname.startsWith('/api/') && url.pathname !== '/ping') {
-    return c.text('探针面板 frontend asset not found. Run `npm run build` in ../frontend and check [assets] in worker/wrangler.toml.', 404);
+    return c.text('CF VPS Monitor frontend asset not found. Run `npm run build` in ../frontend and check [assets] in worker/wrangler.toml.', 404);
   }
   return c.json({ error: 'Not Found' }, 404);
 });

@@ -3124,7 +3124,7 @@ adminRoutes.post('/test/sendMessage', async (c) => {
     const body = parsed.body;
     const message = typeof body.message === 'string' && body.message.trim() !== ''
       ? body.message.trim()
-      : '探针面板 测试消息';
+      : 'CF VPS Monitor 测试消息';
     const requestedChannel = typeof body.channel === 'string' && body.channel.trim() !== ''
       ? body.channel.trim()
       : undefined;
@@ -3153,7 +3153,7 @@ adminRoutes.post('/test/sendMessage', async (c) => {
     }
     const forcedChannel = requestedChannel && selectedChannels.length === 1 ? selectedChannels[0] : undefined;
     const sent = await dispatchNotification(database, adminSettings, {
-      subject: forcedChannel === 'email' ? '探针面板 测试邮件' : '探针面板 测试消息',
+      subject: forcedChannel === 'email' ? 'CF VPS Monitor 测试邮件' : 'CF VPS Monitor 测试消息',
       body: message,
     }, {
       ...(forcedChannel ? { channel: forcedChannel } : {}),

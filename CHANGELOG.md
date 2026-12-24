@@ -13,7 +13,7 @@ v1.0 是一次面向长期运行的整理版本。数据层改用 Cloudflare D1�
 - QQ 通知独立成单独通道，使用 NapCat WebUI 发送私聊或群消息。
 - Webhook 回到通用回调定位，继续支持 Slack、Discord、飞书、钉钉、企业微信和自定义 HTTPS 接口。
 - 后台新增 QQ 配置区，支持接口地址、发送类型、目标 QQ/群号、WebUI Token、重试次数和测试发送。
-- 项目名称、页面标题、后台默认显示统一为“探针面板”。
+- 项目名称、页面标题、后台默认显示统一为“CF VPS Monitor”。
 - Agent 默认仓库切换为 `haotiandao/cf-vps-monitor`。
 - Linux、Windows、OpenWrt/iStoreOS 安装脚本补齐兼容逻辑，国内网络可配置 GitHub 代理或自托管二进制。
 

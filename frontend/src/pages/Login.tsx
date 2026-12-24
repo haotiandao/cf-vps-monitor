@@ -425,7 +425,7 @@ export default function Login() {
       </Card>
 
       <Text size="1" color="gray" style={{ position: 'fixed', bottom: 16, textAlign: 'center' }}>
-        探针面板 {version} &middot; Powered by Cloudflare Workers
+        CF VPS Monitor {version} &middot; Powered by Cloudflare Workers
       </Text>
     </div>
   );

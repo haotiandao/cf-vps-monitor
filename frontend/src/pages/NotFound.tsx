@@ -31,7 +31,7 @@ export default function NotFound() {
         </Button>
       </Flex>
       <Text size="1" color="gray" mt="4">
-        探针面板 {formatAppVersion()}
+        CF VPS Monitor {formatAppVersion()}
       </Text>
     </Flex>
   );

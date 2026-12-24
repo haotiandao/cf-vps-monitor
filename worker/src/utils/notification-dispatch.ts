@@ -154,7 +154,7 @@ async function dispatchEmail(
       username: settings.email_smtp_username || '',
       password: settings.email_smtp_password || '',
       fromAddress: settings.email_smtp_from_address || '',
-      fromName: settings.email_smtp_from_name || '探针面板',
+      fromName: settings.email_smtp_from_name || 'CF VPS Monitor',
       recipients: normalizeRecipients(settings.email_smtp_recipients || ''),
       authMethod: settings.email_smtp_auth_method === 'login' ? 'login' : 'plain',
     };

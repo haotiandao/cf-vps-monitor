@@ -1,4 +1,4 @@
-# 探针面板
+# CF VPS Monitor
 
 基于 Cloudflare Workers 的 VPS 探针面板。前端、API 和定时任务运行在 Worker 上，数据存放在 Cloudflare D1，实时状态由 Durable Objects 维护。
 

@@ -172,7 +172,7 @@ export default function AdminAbout() {
                   <Monitor size={40} color="white" />
                 </Box>
                 <Box style={{ minWidth: 0, flex: 1 }}>
-                  <Heading size="6">探针面板</Heading>
+                  <Heading size="6">CF VPS Monitor</Heading>
                   <Text as="p" size="2" color="gray" mt="1">基于 Cloudflare Workers 的轻量 VPS 探针与公开状态页</Text>
                   <Flex gap="2" wrap="wrap" mt="2">
                     <Badge size="2" color="blue">{formatAppVersion(version?.version)}</Badge>
